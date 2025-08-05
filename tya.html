@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Untukmu</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #ffe6f0;
+      font-family: 'Great Vibes', cursive;
+      overflow: hidden;
+    }
+
+    #loadingScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #ffccdd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      color: #b30059;
+      z-index: 1000;
+      transition: opacity 1s ease;
+    }
+
+    #mainContent {
+      display: none;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      flex-direction: column;
+    }
+
+    .message-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    #message {
+      font-size: 2.5rem;
+      color: #99004d;
+      opacity: 0;
+      transition: opacity 1s ease;
+      max-width: 90vw;
+    }
+
+    #confessBtn {
+      display: none;
+      padding: 15px 30px;
+      background-color: #ff6699;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.5rem;
+      color: white;
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.6s ease;
+      font-family: sans-serif;
+    }
+
+    #confessBtn.show {
+      display: inline-block;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      z-index: 1500;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+
+    #overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    #popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background-color: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      text-align: center;
+      z-index: 2000;
+      opacity: 0;
+      transition: all 0.5s ease;
+      width: 90%;
+      max-width: 400px;
+      display: none;
+    }
+
+    #popup.show {
+      display: block;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .popup-message {
+      font-size: 1.8rem;
+      color: #cc0066;
+      margin-bottom: 20px;
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .popup-buttons {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .btn-option {
+      padding: 10px 20px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    .btn-yes {
+      background-color: #ff66b2;
+      color: white;
+      flex: 1;
+      position: absolute;
+    }
+
+    .btn-no {
+      background-color: #ccc;
+      color: white;
+      position: fixed;
+      z-index: 9999;
+      transition: all 0.3s ease;
+      left: 50%;
+      top: 70%;
+    }
+
+    @media screen and (max-width: 768px) {
+      #message { font-size: 2rem; }
+      #confessBtn { font-size: 1.2rem; padding: 12px 24px; }
+      .popup-message { font-size: 1.5rem; }
+      .btn-option { font-size: 1rem; }
+    }
+
+    @media screen and (max-width: 480px) {
+      #message { font-size: 1.6rem; }
+      .popup-message { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loadingScreen">Tunggu yaa sayang...</div>
+
+  <div id="mainContent">
+    <div class="message-container">
+      <p id="message"></p>
+      <button id="confessBtn">Maukah kamu menjadi pacarku?</button>
+    </div>
+  </div>
+
+  <div id="overlay"></div>
+
+  <div id="popup">
+    <div class="popup-message">sken kan? aku seken soalne ne 🥺</div>
+    <div class="popup-buttons">
+      <button class="btn-option btn-yes" onclick="respondYes()">mau</button>
+      <button class="btn-option btn-no" id="btnNo">Gk mau</button>
+    </div>
+  </div>
+
+  <!-- ✅ AUTOPLAY, LOOP, DAN MUTED -->
+  <audio id="loveSong" autoplay muted loop>
+    <source src="AboutYou.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const messages = [
+      "Aku punya sesuatu yang ingin aku sampaikan...",
+      "Bosen gak si kalau begini terus...",
+      "Melihat temen temen sudah punya pasangannya...",
+      "Melihat idola juga sudah melakukannya...",
+      "Maka dari itu kita gk boleh kalah...",
+      "Mari kita tunjukan...",
+      "Bahwa",
+      "kita",
+      "Bisa seperti itu",
+      "Maka dari itu...",
+      "Mari kita upgrade level pertemanan kita",
+      "dari semula kita hanya ",
+      "teman",
+      "Menjadi",
+      "Orang yang saling mencintai",
+      "Dan menjadi manusia yang sama - sama",
+      "Takut kehilangan",
+      "Jika Bulan dengan Bintang",
+      "Mie Ayam dengan Es Teh",
+      "Nasi Goreng dengan Krupuk",
+      "Maka Aku dengan Kamu",
+      "Jika dari kita tidak ada, maka hidup ini tidak lagi menyenangkan",
+      "Maka semua itu akan menyenangkan",
+      "Jadi",
+      "Maukah kamu melengkapi hidupku dengan semua tingkah lakumu yang lucu itu?",
+      "agar hari - hari ku selalu berwarna",
+      "Maka dari itu",
+      "Kamu mau tidak merubah status kita yang awalnya",
+      "Teman",
+      "Menjadi",
+      "Pasangan yang selalu ada satu sama lain"
+    ];
+
+    const loadingScreen = document.getElementById("loadingScreen");
+    const mainContent = document.getElementById("mainContent");
+    const messageEl = document.getElementById("message");
+    const btnConfess = document.getElementById("confessBtn");
+    const popup = document.getElementById("popup");
+    const overlay = document.getElementById("overlay");
+    const loveSong = document.getElementById("loveSong");
+    const btnNo = document.getElementById("btnNo");
+
+    let index = 0;
+    let allowPlayMusic = false;
+
+    setTimeout(() => {
+      loadingScreen.style.opacity = 0;
+      setTimeout(() => {
+        loadingScreen.style.display = "none";
+        mainContent.style.display = "flex";
+        allowPlayMusic = true; // Izinkan mainkan lagu setelah loading
+        showNextMessage();
+      }, 1000);
+    }, 5000);
+
+    function showNextMessage() {
+      if (index < messages.length) {
+        messageEl.style.opacity = 0;
+        setTimeout(() => {
+          messageEl.textContent = messages[index];
+          messageEl.style.opacity = 1;
+          index++;
+          setTimeout(() => {
+            messageEl.style.opacity = 0;
+            setTimeout(showNextMessage, 1000);
+          }, 2000);
+        }, 1000);
+      } else {
+        messageEl.style.opacity = 1;
+        btnConfess.classList.add("show");
+      }
+    }
+
+    btnConfess.addEventListener("click", () => {
+      popup.classList.add("show");
+      overlay.classList.add("show");
+    });
+
+    function respondYes() {
+      const finalPopup = document.createElement("div");
+      finalPopup.style.position = "fixed";
+      finalPopup.style.top = "50%";
+      finalPopup.style.left = "50%";
+      finalPopup.style.transform = "translate(-50%, -50%)";
+      finalPopup.style.padding = "30px";
+      finalPopup.style.backgroundColor = "#fff0f5";
+      finalPopup.style.border = "2px solid #ff69b4";
+      finalPopup.style.borderRadius = "20px";
+      finalPopup.style.boxShadow = "0 0 20px rgba(0,0,0,0.3)";
+      finalPopup.style.zIndex = "3000";
+      finalPopup.style.fontSize = "1.8rem";
+      finalPopup.style.textAlign = "center";
+      finalPopup.style.color = "#cc0066";
+      finalPopup.innerHTML = `
+        Dan sekarang perhatian aku yaa sayanggg<br><br>
+        <br><br>
+        <button onclick="this.parentElement.remove()" style="margin-top:15px;padding:10px 20px;border:none;border-radius:10px;background-color:#ff69b4;color:white;cursor:pointer">Tutup</button>
+      `;
+      document.body.appendChild(finalPopup);
+      closePopup();
+    }
+
+    function closePopup() {
+      popup.classList.remove("show");
+      overlay.classList.remove("show");
+    }
+
+    function moveButtonSlightly() {
+      const offset = 300;
+      const maxX = window.innerWidth - btnNo.offsetWidth;
+      const maxY = window.innerHeight - btnNo.offsetHeight;
+
+      let currentX = btnNo.offsetLeft;
+      let currentY = btnNo.offsetTop;
+
+      let deltaX = Math.floor(Math.random() * (offset * 2 + 1)) - offset;
+      let deltaY = Math.floor(Math.random() * (offset * 2 + 1)) - offset;
+
+      let newX = currentX + deltaX;
+      let newY = currentY + deltaY;
+
+      newX = Math.max(0, Math.min(maxX, newX));
+      newY = Math.max(0, Math.min(maxY, newY));
+
+      btnNo.style.left = `${newX}px`;
+      btnNo.style.top = `${newY}px`;
+    }
+
+    btnNo.addEventListener("mouseenter", moveButtonSlightly);
+    btnNo.addEventListener("click", moveButtonSlightly);
+
+    // ▶️ Jika user klik di mana saja, maka lagu akan diputar
+    document.body.addEventListener("click", () => {
+      if (allowPlayMusic) {
+        loveSong.muted = false;
+        loveSong.play();
+      }
+    });
+  </script>
+</body>
+</html>
